@@ -1,40 +1,162 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Cable vs. Streaming Cost Calculator for Canada · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header class="top">
+    <a href="https://coolcode.ca/">← CoolCode.ca</a>
+    <nav aria-label="Calculator"><a href="#services">Services</a><a href="#bills">Bills</a><a href="#watch">Checklist</a></nav>
+  </header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="mast">
+      <svg aria-hidden="true" viewBox="0 0 117 101" width="100" height="87">
+        <path fill="none" stroke="#f7eafe" stroke-width="3.5" stroke-linecap="round" d="M27 5 53 30 87 4"/>
+        <circle cx="87" cy="4" r="4" fill="#ffd37c"/><circle cx="27" cy="5" r="4" fill="#ffd37c"/>
+        <path stroke="#ff9969" stroke-width="8" stroke-linecap="round" d="M17 97 21 88m77 9-5-9"/>
+        <rect x="2" y="24" width="113" height="68" rx="11" fill="#ff9969"/>
+        <rect x="8" y="30" width="80" height="56" rx="9" fill="#231838"/>
+        <clipPath id="glass"><rect x="13" y="35" width="70" height="46" rx="7"/></clipPath>
+        <g clip-path="url(#glass)">
+          <path fill="#f8eccd" d="M13 35h14v37H13z"/><path fill="#ffd37c" d="M27 35h14v37H27z"/><path fill="#68f1d0" d="M41 35h14v37H41z"/><path fill="#c195ff" d="M55 35h14v37H55z"/><path fill="#ff808b" d="M69 35h14v37H69z"/>
+          <path fill="#cbafff" d="M13 72h25v9H13z"/><path fill="#fbf3df" d="M38 72h19v9H38z"/>
+        </g>
+        <g fill="#2e2040"><circle cx="101" cy="42" r="7"/><circle cx="101" cy="61" r="7"/></g>
+        <path stroke="#ffe3c8" stroke-width="2" d="m98 45 6-6m0 25-6-6"/>
+        <path stroke="#392046" stroke-width="2.4" d="M94 75h14m-14 5h14"/>
+      </svg>
+      <div>
+        <h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
+    </div>
+    <noscript>Enable JavaScript to compare your bills. Add your internet-only quote, streaming charges for each paid month and any one-time costs. Subtract that total from a year of bundled TV and internet bills. See the <a href="#notes">calculation notes</a> below.</noscript>
+    <div id="planner" hidden>
+      <div class="toolbar">
+        <div><strong id="mode">Editable example</strong> · Prices in CAD</div>
+        <div><button id="blank">Start empty</button> <button id="restore">Restore example</button></div>
+      </div>
+      <div class="layout">
+        <form autocomplete="off" id="inputs" novalidate>
+          <section class="panel" id="costs">
+            <div class="section-title"><h2><span>01</span> Compare bills</h2><label class="inline">Start <select id="start" aria-label="First billing month"></select></label></div>
+            <div class="pair">
+              <div>
+                <label for="cable">TV + internet <small>Current bundle / mo.</small></label>
+                <div class="cash"><input id="cable" type="text" inputmode="decimal" required></div>
+                <label class="check"><input type="checkbox" id="cable-change" aria-label="Bundle price changes">Price changes</label>
+                <div id="cable-later" hidden>
+                  <label>After how many bills?<select id="cable-after" aria-label="Bundle price changes after how many bills"></select></label>
+                  <label for="cable-rate">New monthly price</label>
+                  <div class="cash"><input id="cable-rate" aria-label="New monthly bundle price" type="text" inputmode="decimal" required></div>
+                </div>
+              </div>
+              <div>
+                <label for="internet">Internet alone <small>After switching / mo.</small></label>
+                <div class="cash"><input id="internet" type="text" inputmode="decimal" required></div>
+                <label class="check"><input type="checkbox" id="internet-change" aria-label="Internet price changes">Price changes</label>
+                <div id="internet-later" hidden>
+                  <label>After how many bills?<select id="internet-after" aria-label="Internet price changes after how many bills"></select></label>
+                  <label for="internet-rate">New monthly price</label>
+                  <div class="cash"><input id="internet-rate" aria-label="New monthly internet price" type="text" inputmode="decimal" required></div>
+                </div>
+              </div>
+            </div>
+            <p class="hint">Ask for the internet price without TV. Include rentals and any lost discounts. Use the same tax treatment throughout. Prices stay in this tab.</p>
+            <div class="pair once">
+              <div><label for="device">New hardware <small>One time</small></label><div class="cash"><input id="device" type="text" inputmode="decimal" required></div></div>
+              <div><label for="fees">Exit &amp; setup <small>One time</small></label><div class="cash"><input id="fees" type="text" inputmode="decimal" required></div></div>
+            </div>
+          </section>
+          <section class="panel" id="services">
+            <h2><span>02</span> Plan streaming</h2>
+            <p class="hint">Select the months you’ll pay for each service. A check mark means the month is active. Skip any subscription that costs the same either way. The calendar repeats in year two.</p>
+            <div id="rows"></div>
+            <div class="section-title addline">
+              <button type="button" class="primary" id="add">+ Add service</button>
+              <div>Yearly total <strong id="stream-total"></strong></div>
+            </div>
+            <p class="hint" id="rotation"></p>
+          </section>
+        </form>
+        <div class="display">
+          <div id="verdict" class="readout" tabindex="-1" role="status" aria-atomic="true">
+            <div class="brandline"><span id="status"></span><i aria-hidden="true"></i></div>
+            <strong id="saving"></strong>
+            <div id="totals"></div>
+          </div>
+          <section class="panel results" aria-label="Estimated costs" id="results">
+            <div class="metrics">
+              <div>Year two<strong id="year-two"></strong></div>
+              <div>Break-even <a href="#notes" aria-label="How payback works">?</a><strong id="payback"></strong></div>
+            </div>
+            <div class="section-title">
+              <h2>Monthly costs</h2>
+              <div class="switcher" role="group" aria-label="Compare billing year">
+                <button id="yr1" aria-pressed="true">Year 1</button>
+                <button id="yr2" aria-pressed="false">Year 2</button>
+              </div>
+            </div>
+            <div class="legend"><span>Bundle</span><span>Switch</span><small id="peak"></small></div>
+            <div id="chart" role="group" aria-label="Choose a month to see its costs"></div>
+            <div class="point" id="point" aria-live="polite"></div>
+            <a href="#bills">See all bills ↓</a>
+            <div class="target">
+              <h3>What internet price would work?</h3>
+              <p id="limit"></p>
+            </div>
+            <div class="actions"><button class="primary" id="print">Print plan</button><button id="csv">Bills CSV ↓</button></div>
+          </section>
+          <p id="problem" hidden></p>
+        </div>
+      </div>
+      <section class="panel" id="bills">
+        <div class="section-title"><h2>Bill by bill</h2><button id="next-year">Show year 2</button></div>
+        <p class="hint" id="legend"></p>
+        <label id="compact" class="check"><input type="checkbox" id="detail-toggle"> Show all charges and scroll across</label>
+        <p id="bill-warning" hidden>Correct the highlighted amounts to see the estimate.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Scrollable monthly bill details">
+          <table>
+            <caption></caption>
+            <thead><tr><th scope="col">Month</th><th scope="col">Bundle</th><th scope="col">Internet</th><th scope="col">Streaming</th><th scope="col">Upfront</th><th scope="col">Switch<span class="wide"> total</span></th><th scope="col">Saved</th><th scope="col">Running savings</th></tr></thead>
+            <tbody id="bills-body"></tbody><tfoot id="bills-total"></tfoot>
+          </table>
+        </div>
+      </section>
+      <section class="panel" id="watch">
+        <div class="section-title"><h2><span>03</span> Before you cancel</h2><strong id="remaining"></strong></div>
+        <p class="hint">Add your must-watch shows, teams or channels. Check each one when you’ve confirmed access in your region. The calculator can’t verify programming.</p>
+        <div id="list"></div>
+        <button id="add-item">+ Add to checklist</button>
+      </section>
+      <a id="jump" href="#verdict"></a>
+    </div>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <section id="notes" class="notes">
+      <div><h2>How the numbers work</h2>
+        <p>In the example, a $150 bundle costs $1,800 a year. Switching costs $1,620 in year one including six months of sports and $120 upfront. Keeping sports all year drops savings from $180 to $60.</p>
+        <p>Each month, subtract internet, active streaming and any upfront charges from your bundle. The first bill includes all hardware and setup costs. A new price starts on the bill <em>after</em> the number you select.</p>
+        <p>Break-even is the first month when running savings reach zero or more and stay there through bill 24. Year two repeats the streaming calendar and keeps any new rates. Full months only. No prorating or price changes beyond those you enter.</p>
+        <p>The maximum flat internet price is the amount left after year-one streaming and switching costs, divided by 12 and rounded down to a cent. Enter a zero for a free option. If a subscription ends, verify when to cancel and whether you can rejoin at the same price.</p>
+      </div>
+      <div>
+        <h2>Check your quotes</h2>
+        <p>Prices are editable examples. Use your provider’s written quote and the CRTC’s <a href="https://crtc.gc.ca/eng/television/services/list.htm">TV shopping checklist</a> and <a href="https://crtc.gc.ca/eng/contact/television/q1.htm">guide to package changes</a>.</p>
+        <p>Compare internet offers in <a href="https://coolcode.ca/plancost/">Plan Cost</a> or check recurring expenses in <a href="https://coolcode.ca/subscriptionaudit/">Subscription Audit</a>.</p>
+        <p><strong>Private by default.</strong> This tool keeps your plan and checklist in this tab. Reloading resets them. Printing or downloading creates a copy you control.</p>
+      </div>
+    </section>
+    <section id="paper" aria-label="Printable plan"></section>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}">Source &amp; instructions</a>{{ISSUE_LINK}}</footer>
 </body>
 </html>

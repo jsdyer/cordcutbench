@@ -1,62 +1,65 @@
-# CoolCode browser tool template
+# Cord Cut Bench
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
+By Jeffrey Dyer
 
-## Using the example
+[Compare cable and streaming costs](https://coolcode.ca/cordcutbench/) in Canadian dollars. Build a viewing calendar, check when a price promotion ends and compare two years of bills before dropping a TV package.
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Enter the price of your whole TV and internet bundle and a quote for internet alone. Select the months you plan to pay for each streaming service. In the example, keeping sports for six months saves $180 in year one compared with the bundle. Selecting All year on the sports pass lowers that saving to $60. The chart and the bill table show which months change. Print the two-year plan with your viewing checklist or download the bills as CSV.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Build a comparison
 
-## One-time template setup
+1. Start with the editable example or use **Start empty** for zero costs and an empty service list. These buttons reset prices and service choices while preserving the viewing checklist. A page reload resets the entire planner.
+2. Choose the first billing month. Enter your total TV and internet payment, including recurring equipment costs, then the full price of internet after removing TV. Include any lost discounts. Keep tax treatment consistent. Enter dollar amounts with up to two decimal places and no thousands separators. Use 0 for a free option.
+3. When an introductory rate expires, tick **Price changes**. Set the number of bills at the current price and enter the new monthly amount. Add hardware and switching fees once. Include any applicable early termination and installation costs.
+4. Add the services that change after switching. Omit services that cost the same on either side. Toggle paid months for each service. The calendar repeats in the second year and keeps the actual calendar months when the first billing month changes.
+5. Select any pair of bars to see that bill’s charges. Switch years to inspect the same calendar month in the next year. On a narrow screen, select **Show all charges** to view the full monthly table.
+6. Fill in the checklist with any essentials including local channels, sports blackouts and device support. Confirm coverage directly with the operator before changing services.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+Use [Internet & Mobile Plan Cost Calculator](https://coolcode.ca/plancost/) to compare standalone offers and [Subscription Audit](https://coolcode.ca/subscriptionaudit/) for other recurring bills. The CRTC’s [TV shopping checklist](https://crtc.gc.ca/eng/television/services/list.htm) and [package change guidance](https://crtc.gc.ca/eng/contact/television/q1.htm) provide background on channel choices, discounts and switching expenses. No provider prices, live TV listings, blackouts or coverage data are fetched.
 
-## Start a new tool
+## Worked example and limits
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+All prices below are hypothetical CAD amounts. The starting month is January.
 
-```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
+| Cost | Year one | Year two |
+| --- | ---: | ---: |
+| Keep the $150 monthly bundle | $1,800 | $1,800 |
+| Internet at $85 per month | $1,020 | $1,020 |
+| Movies at $30 per month | $360 | $360 |
+| Sports at $20 from October through March | $120 | $120 |
+| Hardware plus exit and setup fees | $120 | $0 |
+| Total after switching | $1,620 | $1,500 |
+| Savings compared with the bundle | $180 | $300 |
+
+Every calculation uses integer cents. The first bill includes the hardware and all upfront fees. A monthly saving is the bundle price less that month’s internet, active services and upfront costs. Running savings accumulate from bill one. A negative figure means switching has cost more through that bill.
+
+Break-even is the first bill where running savings reach at least zero and stay there through bill 24. The example reaches it in June with $30 saved so far. A temporary early surplus followed by a loss will not trigger an early payback result. No claim is made about later bills.
+
+The maximum flat internet quote is the first year’s bundle cost minus all first-year services and upfront charges, divided by 12 and rounded down to a cent. In the example, ($1,800 − $480 − $120) / 12 = $100 per month. This hypothetical quote replaces any internet promotion in the plan. A negative budget means that even free internet would leave the switch more expensive.
+
+Calculations assume whole monthly payments. Verify renewal prices, terms and dates with the providers. The calculator does not model partial months, annual prepayments, refunds or more than one price change per internet or bundle offer. If the same service has distinct rates in different calendar months that recur each year, create separate entries with non-overlapping months.
+
+## Privacy and downloads
+
+The app runs entirely in the current tab. It never sends entered names, prices, months or checklist entries to a service, saves them in browser storage or puts them in URLs. CoolCode’s shared navigation and aggregate visit counter run independently of the calculation. Following links opens the indicated sites. The CSV includes 24 numeric bills with generated month labels and excludes custom names and checklist text. Printing includes those names and checks, so review the print preview before sharing.
+
+## Expand or customize
+
+Edit `web/config.mjs` to change `example` or `checklist`. Amounts in configuration are integer cents. `start` and each unique month in `months` are 1–12, January to December. Add a service inside `example.streams`, for instance
+
+```js
+{ name: 'Documentaries', price: 799, months: [6, 7, 8] }
 ```
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+This adds $23.97 in each year. Set `internet.change` to `{ after: 6, rate: 9500 }` for a $95 monthly internet rate starting with bill seven. Use `null` for a constant rate. Both price changes support 1–23 initial bills. Visitors can add their own services and checklist rows independently of the example. If you change the example, update the worked figures in this README, the on-page example and any example-specific test expectations.
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
+`web/model.mjs` contains the calculations and CSV generator. `web/app.mjs` handles the controls, chart, bill table and printed summary. `web/index.html` and `web/style.css` provide the interface. `tool.json` provides catalogue and search metadata. No external dataset, API key, collector, schedule or data refresh is needed. Rebuild and publish after source edits.
 
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+## Test and publish
+
+Use Python 3.12+ and Node 24+. Run the same checks as the GitHub Actions workflow.
 
 ```sh
 node --test tests/*.test.mjs
@@ -65,12 +68,7 @@ python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
-
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
+Preview [the local site](http://localhost:8000/) and stop the preview server when finished. Chromium checks require Playwright for testing only.
 
 ```sh
 python3 -m venv .venv
@@ -80,150 +78,8 @@ python3 -m playwright install --with-deps chromium
 python3 tests/browser_smoke.py
 ```
 
-Playwright is a test-only dependency; the app and its static build do not use it.
+Set `CHROMIUM_PATH` to use an existing compatible Chromium binary instead of the Playwright download. The smoke test serves `dist/` at `/cordcutbench/` on a temporary local port and writes ignored screenshots under `browser-checks/`.
 
-## Expand or customize
+Keep GitHub Pages set to GitHub Actions. After checking the diff and verifying both commit identities use the GitHub noreply address, push the tested source to `main`. The **Browser tool · Check and publish** workflow deploys successful main builds and supports manual dispatch. Pull requests only build and test. Leave generated `dist/` out of Git.
 
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
-
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
-
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+Verify the [published planner](https://coolcode.ca/cordcutbench/) on phone and desktop. Follow the [CoolCode tool lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) for the hub catalogue, verified deployment, visitor registration, inventory, unscheduled operation and sitemap. Import the marked guide with `python3 scripts/sync_guides.py --with-manifests --tool cordcutbench` in the hub, then run `python3 scripts/sync_readme.py` and its integration checks.

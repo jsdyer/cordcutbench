@@ -35,6 +35,19 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_planner_metadata_and_offline_modules(self):
+        build(self.root)
+        output = self.root / "dist"
+        page = (output / "index.html").read_text()
+        self.assertIn('href="https://coolcode.ca/cordcutbench/"', page)
+        self.assertIn('href="./favicon.svg"', page)
+        self.assertIn('Cable vs. Streaming', page)
+        self.assertIn('https://crtc.gc.ca/eng/television/services/list.htm', page)
+        markup = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+        self.assertEqual(markup["@graph"][0]["applicationCategory"], "FinanceApplication")
+        for name in ("app.mjs", "model.mjs", "config.mjs", "favicon.svg"):
+            self.assertTrue((output / name).is_file())
+
     def test_reporting_is_scoped_to_initialized_coolcode_tools(self):
         for owner, slug, enabled in [
             ("jsdyer", "coolcode-tool-template", False),
@@ -89,6 +102,7 @@ class BuildTests(unittest.TestCase):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="example", url="/example/", source="https://github.com/other-owner/example")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {
